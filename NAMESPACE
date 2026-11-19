@@ -31,9 +31,13 @@ import(rcaiman)
 importFrom(Rdpack,c_Rd)
 importFrom(graphics,points)
 importFrom(magrittr,"%>%")
-importFrom(stats,coefficients)
-importFrom(stats,lm)
-importFrom(stats,splinefun)
-importFrom(terra,rast)
-importFrom(terra,vect)
+importFrom(stats,
+  coefficients,
+  lm,
+  splinefun
+)
+importFrom(terra,
+  rast,
+  vect
+)
 importFrom(utils,globalVariables)

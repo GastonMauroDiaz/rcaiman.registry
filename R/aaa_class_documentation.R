@@ -28,7 +28,7 @@
 #'   \itemize{
 #'     \item instrument metadata, which describes the physical acquisition system
 #'     as a real-world object, and
-#'     \item signature ([signature]).
+#'     \item [signature].
 #'   }
 #'
 #' These domains are intentionally separated. A physical instrument exists
@@ -81,6 +81,10 @@
 #' }
 #'
 #' @note
+#' A registry entry preserves calibration parameters and their declared
+#' conditions of use for subsequent image processing. See
+#' [rcaiman.registry-package] for the **obtain, register, use** workflow.
+#'
 #' Objects stored in a registry entry are assumed to be technically valid under their
 #' declared identity and configuration state conditions.
 #'
@@ -251,7 +255,7 @@ NULL
 #'
 #' @description
 #' Represent a radiometry specification defining flat-field correction
-#' operators used by \pkg{rcaiman}
+#' and optional white balance used by \pkg{rcaiman}
 #' to obtain radiometrically consistent data from imaging systems.
 #'
 #' @section Definition:
@@ -273,6 +277,9 @@ NULL
 #'   \item{model}{Character vector identifying the flat-field model.}
 #'   \item{parameters}{Named list of fitted parameters by aperture and band, or `NULL`
 #'    for `lang2010`, whose coefficients are provided by the core.}
+#'   \item{white_balance}{Optional named numeric vector of band multipliers,
+#'    independent of aperture. See the White balance section in
+#'    [add_radiometry_spec()] for estimation and application.}
 #'   \item{rcaiman_version}{Version of the core recorded at declaration.}
 #'   \item{date}{Date of specification declaration.}
 #'   \item{notes}{Optional free-form documentation.}
@@ -284,7 +291,7 @@ NULL
 #' A `radiometry_spec` is created within a
 #' [hs_registry_entry] via [add_radiometry_spec()].
 #'
-#' The model identifier and its fitted parameters are validated at
+#' The model identifier, fitted parameters, and white-balance multipliers are validated at
 #' registration time (see [add_radiometry_spec()]). For the application of
 #' fitted spatial surfaces, see the "Radiometric preprocessing" section in
 #' [rcaiman::trend_surface_image()].

@@ -32,7 +32,7 @@ but related descriptive domains are represented in a registry entry:
 \itemize{
 \item instrument metadata, which describes the physical acquisition system
 as a real-world object, and
-\item signature (\link{signature}).
+\item \link{signature}.
 }
 
 These domains are intentionally separated. A physical instrument exists
@@ -73,6 +73,10 @@ preferably, the convention \verb{rcaiman.registry.<name>} to distribute custom
 registry entries.
 }
 \note{
+A registry entry preserves calibration parameters and their declared
+conditions of use for subsequent image processing. See
+\link{rcaiman.registry-package} for the \strong{obtain, register, use} workflow.
+
 Objects stored in a registry entry are assumed to be technically valid under their
 declared identity and configuration state conditions.
 }

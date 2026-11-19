@@ -83,9 +83,9 @@ test_that("calibration results supply the registry and core contracts", {
     normalization_angle = cal$normalization_angle)
   geometry <- get_geometry_spec(entry, "raw", "bands", "simple_method")
   expect_null(geometry$max_observed_off_axis_angle)
-  ig <- set_internal_geometry(entry$raw$dim, geometry)
-  expect_true(all(is.finite(values(ig))))
-  expect_equal(dim(ig), c(12, 20, 2))
+  g <- set_internal_geometry(entry$raw$dim, geometry)
+  expect_true(all(is.finite(values(g))))
+  expect_equal(dim(g), c(12, 20, 2))
 })
 
 test_that("simple method rejects unsupported pin counts and singular fits", {

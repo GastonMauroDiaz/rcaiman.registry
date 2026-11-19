@@ -2,7 +2,9 @@
 #'
 #' @description
 #' Fit a radial projection from image coordinates of pins at known off-axis
-#' angles.
+#' angles. The returned parameters can be registered with
+#' [add_geometry_spec()] and used by [rcaiman::set_internal_geometry()]
+#' to assign internal viewing directions to image pixels.
 #'
 #' @details
 #' The simple method described by
@@ -32,7 +34,6 @@
 #'
 #' ### Materials
 #'
-#' * this package and [ImageJ](https://imagej.net/ij/download.html)
 #' * camera and lens
 #' * tripod
 #' * standard yoga mat
@@ -118,7 +119,7 @@
 #'
 #' [rcaiman-projects](https://github.com/GastonMauroDiaz/rcaiman-projects)
 #' offers a measuring tool in View>Measure triangle. It can be used to measure
-#' radius. The center of vision can be obtained [calc_center_of_vision()].
+#' radius. The center of vision can be obtained with [calc_center_of_vision()].
 #'
 #' ### Estimating the scale
 #'
@@ -243,7 +244,7 @@
 #'   normalization_angle = calibration$normalization_angle,
 #'   max_off_axis_angle = 90
 #' )
-#' ig <- set_internal_geometry(c(1288, 962), geometry)
+#' g <- set_internal_geometry(c(1288, 962), geometry)
 #'
 #' # The same pixel projection with a different normalization reference.
 #' calibration_60 <- calibrate_geometry(calibration_points_coord,

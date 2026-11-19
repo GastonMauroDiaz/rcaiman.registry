@@ -85,13 +85,13 @@ test_that("Lang registers an empirical evaluator without fitted parameters", {
   spec <- get_radiometry_spec(entry, "raw", "bands", "radial", "lang")
   expect_null(spec$parameters)
   expect_identical(spec$rcaiman_version, as.character(utils::packageVersion("rcaiman")))
-  ig <- set_internal_geometry(entry$raw$dim,
+  g <- set_internal_geometry(entry$raw$dim,
     get_geometry_spec(entry, "raw", "bands", "radial"))
-  expect_equal(values(flat_field_image(ig$off_axis, spec$model, aperture = 5)),
-               values(flat_field_image(ig$off_axis, "lang2010", aperture = 5)))
+  expect_equal(values(flat_field_image(g$off_axis, spec$model, aperture = 5)),
+               values(flat_field_image(g$off_axis, "lang2010", aperture = 5)))
   expect_false(isTRUE(all.equal(
-    values(flat_field_image(ig$off_axis, spec$model, aperture = 5)),
-    values(flat_field_image(ig$off_axis, spec$model, aperture = 8)))))
+    values(flat_field_image(g$off_axis, spec$model, aperture = 5)),
+    values(flat_field_image(g$off_axis, spec$model, aperture = 8)))))
   expect_error(add_radiometry_spec(entry, "raw", "bands", "radial", "bad",
     model = "lang2010", parameters = list("5" = list(Blue = 1))), "must be NULL")
   expect_output(summary(entry), "lang")

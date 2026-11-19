@@ -2,7 +2,9 @@
 #'
 #' @description
 #' Normalize radiometric measurements to the optical axis and fit a radial
-#' relative-response model.
+#' relative-response model. The returned coefficients can be registered with
+#' [add_radiometry_spec()] and used by [rcaiman::flat_field_image()]
+#' to construct a correction image for subsequent radiometric preprocessing.
 #'
 #' @details
 #' [sample_radiometry()] prepares the measurements and the pixels contributing

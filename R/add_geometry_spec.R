@@ -139,8 +139,8 @@
 #' my_sig <- get_signature(my_entry, "raw")
 #' my_geometry_spec <- get_geometry_spec(my_sig, "cygm", "simple_method")
 #' \dontrun{
-#' ig <- set_internal_geometry(my_sig$dim, my_geometry_spec)
-#' plot(ig)
+#' g <- set_internal_geometry(my_sig$dim, my_geometry_spec)
+#' plot(g)
 #' }
 add_geometry_spec <- function(
     registry_entry, signature, band_spec, id, model, parameters,

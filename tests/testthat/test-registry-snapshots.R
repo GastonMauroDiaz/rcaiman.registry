@@ -65,11 +65,11 @@ test_that("snapshots select one branch and restore dates, bands, and geometry", 
     expect_identical(band$cfa_pattern, entry$raw$bands$bands$cfa_pattern)
     expect_identical(band$spectral_mapping, entry$raw$bands$bands$spectral_mapping)
     expect_identical(names(band$geometry), geometry)
-    g <- get_geometry_spec(restored, "raw", "bands", geometry)
+    geometry_spec <- get_geometry_spec(restored, "raw", "bands", geometry)
     expected <- get_geometry_spec(entry, "raw", "bands", geometry)
     expected$radiometry <- list()
-    expect_equal(g, expected, tolerance = 1e-15)
-    expect_equal(values(set_internal_geometry(ems$dim, g)),
+    expect_equal(geometry_spec, expected, tolerance = 1e-15)
+    expect_equal(values(set_internal_geometry(ems$dim, geometry_spec)),
                    values(set_internal_geometry(ems$dim, expected)), tolerance = 1e-12)
   }
   expect_identical(entry, original)
@@ -80,18 +80,18 @@ test_that("all radiometry evaluators retain predictions through YAML", {
   for (geometry in c("radial", "anisotropic")) {
     for (id in c("surface", "simple", "free", "lang")) {
       restored <- snapshot_roundtrip(entry, geometry, id)
-      g <- get_geometry_spec(restored, "raw", "bands", geometry)
-      expect_identical(names(g$radiometry), id)
-      spec <- get_radiometry_spec(g, id)
+      geometry_spec <- get_geometry_spec(restored, "raw", "bands", geometry)
+      expect_identical(names(geometry_spec$radiometry), id)
+      spec <- get_radiometry_spec(geometry_spec, id)
       before <- get_radiometry_spec(entry, "raw", "bands", geometry, id)
       expect_equal(spec, before, tolerance = 1e-15)
-      ig <- set_internal_geometry(restored$raw$dim, g)
+      g <- set_internal_geometry(restored$raw$dim, geometry_spec)
       evaluate <- function(spec) {
         if (spec$model == "lang2010")
-          flat_field_image(ig$off_axis, spec$model, aperture = 5)
+          flat_field_image(g$off_axis, spec$model, aperture = 5)
         else if (spec$model == "trend_surface_image")
-          trend_surface_image(ig[[1]], spec$parameters[[1]]$Blue)
-        else flat_field_image(ig$off_axis, spec$model, spec$parameters[[1]]$Blue)
+          trend_surface_image(g[[1]], spec$parameters[[1]]$Blue)
+        else flat_field_image(g$off_axis, spec$model, spec$parameters[[1]]$Blue)
       }
       expect_equal(values(evaluate(spec)), values(evaluate(before)), tolerance = 1e-12)
     }
@@ -146,9 +146,9 @@ test_that("distributed snapshot is usable by the core", {
     entry <- read_registry_snapshot(system.file("external", file,
                                                 package = "rcaiman.registry"))
     expect_s3_class(get_signature(entry, "raw"), "signature")
-    g <- get_geometry_spec(entry, "raw", "cygm", "simple_method")
-    expect_s3_class(g, "geometry_spec")
-    expect_s4_class(set_internal_geometry(entry$raw$dim, g), "SpatRaster")
+    geometry_spec <- get_geometry_spec(entry, "raw", "cygm", "simple_method")
+    expect_s3_class(geometry_spec, "geometry_spec")
+    expect_s4_class(set_internal_geometry(entry$raw$dim, geometry_spec), "SpatRaster")
   }
 })
 

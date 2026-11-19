@@ -92,6 +92,13 @@ print.hs_registry_entry <- function(x, ...) {
         n_rad <- length(band$radiometry_spec_ids[[gs]])
         total_radiometry <- total_radiometry + n_rad
         cat("          - ", gs, " (radiometry: ", n_rad, ")\n", sep = "")
+        for (rs in band$radiometry_spec_ids[[gs]]) {
+          balance <- x[[ems]]$bands[[bs]]$geometry[[gs]]$radiometry[[rs]]$white_balance
+          if (!is.null(balance)) {
+            cat("              ", rs, " - White balance: ",
+                paste(names(balance), collapse = ", "), "\n", sep = "")
+          }
+        }
       }
     }
   }

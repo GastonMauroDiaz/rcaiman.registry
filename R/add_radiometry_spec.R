@@ -3,6 +3,7 @@
     model = NULL,
     rcaiman_version = NULL,
     parameters = NULL,
+    white_balance = NULL,
     date = NULL,
     notes = NULL,
     contact_information = NULL
@@ -16,6 +17,7 @@
   }
   .check_vector(rcaiman_version, "character", 1)
   .check_radiometry_parameters(parameters, model)
+  .check_white_balance(white_balance)
 
   .check_vector(date, "date", 1)
   .check_vector(notes, "character", 1, allow_null = TRUE)
@@ -26,6 +28,7 @@
     model = model,
     rcaiman_version = rcaiman_version,
     parameters = parameters,
+    white_balance = white_balance,
     date = date,
     notes = notes,
     contact_information = contact_information
@@ -38,8 +41,8 @@
 #' Add a radiometry spec to an existing geometry spec
 #'
 #' @description
-#' Add a [radiometry_spec] declaring a flat-field correction model to a
-#' [hs_registry_entry] object.
+#' Add a [radiometry_spec] declaring a flat-field correction model and an
+#' optional white balance to a [hs_registry_entry] object.
 #'
 #' @details
 #' The specification must include a valid
@@ -54,6 +57,34 @@
 #' the acquisition aperture when evaluating it with the off-axis angles.
 #' Registering this model declares its applicability to the selected system;
 #' it does not represent a new fit to calibration observations.
+#'
+#' @section White balance:
+#' A white balance sets the relative scaling of bands with respect to a chosen
+#' white reference. It is stored separately from the flat-field parameters and
+#' applies independently of aperture.
+#'
+#' To estimate the multipliers, first correct the reference image for flat-field
+#' response. For example, let `caim` contain the corrected bands of an photometric
+#' sphere image and `m` select valid, unsaturated reference measurements:
+#'
+#' ```r
+#' mu <- apply(caim[m], 2, median)
+#' white_balance <- mean(mu) / mu
+#' ```
+#'
+#' Multiplying each band by its factor makes the reference medians equal. .
+#' Equal band responses define the chosen white reference; this is not a full
+#' colorimetric calibration.
+#'
+#' For subsequent photographs, apply the registered factors to the same bands
+#' after flat-field correction and before [rcaiman::complementary_gradients()].
+#' Match factors by band name, not by layer position:
+#'
+#' ```r
+#' for (band in names(radiometry$white_balance)) {
+#'   caim[[band]] <- caim[[band]] * radiometry$white_balance[[band]]
+#' }
+#' ```
 #'
 #' @param geometry_spec character vector of length one. Identifier of the geometry
 #'   specification to which the radiometry spec will be attached.
@@ -85,6 +116,10 @@
 #'   models, each leaf is a non-empty numeric vector. Pass the selected leaf
 #'   unchanged to the core evaluator. Do not supply full fitted model objects
 #'   or calibration observations.
+#' @param white_balance optional named numeric vector of band multipliers.
+#'   Values must be finite and strictly positive, with unique nonempty band
+#'   names. Use the names of the bands on which the balance was estimated.
+#'   `NULL` means no white balance is registered, not that all factors are one.
 #' @inheritParams add_signature
 #' @inheritParams add_geometry_spec
 #'
@@ -150,14 +185,34 @@
 #' ff
 #' summary(entry)
 #'
+#' # Synthetic flat-field-corrected white-reference measurements.
+#' caim <- c(r, r, r, r)
+#' names(caim) <- c("Green", "Magenta", "Yellow", "Cyan")
+#' terra::values(caim) <- matrix(rep(c(1416, 2167, 1661, 1466),
+#'   each = terra::ncell(caim)), ncol = 4)
+#' mu <- apply(terra::values(caim), 2, median)
+#' entry <- add_radiometry_spec(
+#'   entry, "raw", "bands", "radial", "balanced",
+#'   model = "trend_surface_image",
+#'   parameters = list("5" = setNames(rep(list(fitted_parameters), 4), names(mu))),
+#'   white_balance = mean(mu) / mu,
+#'   notes = "Synthetic white reference for this example."
+#' )
+#' radiometry <- get_radiometry_spec(entry, "raw", "bands", "radial", "balanced")
+#' for (band in names(radiometry$white_balance)) {
+#'   caim[[band]] <- caim[[band]] * radiometry$white_balance[[band]]
+#' }
+#' apply(terra::values(caim), 2, median)
+#' summary(entry)
+#'
 #' # An empirical model has no fitted parameters to register.
 #' entry <- add_radiometry_spec(
 #'   entry, "raw", "bands", "radial", "lang", model = "lang2010"
 #' )
 #' lang <- get_radiometry_spec(entry, "raw", "bands", "radial", "lang")
 #' geometry <- get_geometry_spec(entry, "raw", "bands", "radial")
-#' ig <- set_internal_geometry(entry$raw$dim, geometry)
-#' ff <- flat_field_image(ig$off_axis, lang$model, aperture = 5)
+#' g <- set_internal_geometry(entry$raw$dim, geometry)
+#' ff <- flat_field_image(g$off_axis, lang$model, aperture = 5)
 #' ff
 #'
 #'
@@ -180,7 +235,7 @@
 #'
 #'   summary(my_entry)
 #'   simple <- get_radiometry_spec(my_entry, "raw", "cygm", "simple_method", "simple_method")
-#'   ff <- flat_field_image(ig$off_axis, simple$model, parameters = simple$parameters$`0`$Cyan)
+#'   ff <- flat_field_image(g$off_axis, simple$model, parameters = simple$parameters$`0`$Cyan)
 #'   ff
 #'   plot(ff)
 #' }
@@ -193,6 +248,7 @@ add_radiometry_spec <- function(
     model = NULL,
     rcaiman_version = NULL,
     parameters = NULL,
+    white_balance = NULL,
     date = NULL,
     notes = NULL,
     contact_information = NULL
@@ -222,6 +278,7 @@ add_radiometry_spec <- function(
     model = model,
     rcaiman_version = rcaiman_version,
     parameters = parameters,
+    white_balance = white_balance,
     date = date,
     notes = notes,
     contact_information = contact_information

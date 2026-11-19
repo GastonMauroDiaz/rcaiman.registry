@@ -14,6 +14,23 @@ including acquisitions that cover only part of the hemisphere. See
 \link{hs_registry_entry} for the definition of hemispherical imaging system
 used in this registry.
 }
+\section{Obtain, register, use}{
+
+Calibration characterizes how the imaging system forms images. The resulting
+parameters are used in subsequent image processing; they do not change
+the camera settings or install corrections in the equipment.
+\enumerate{
+\item \strong{Obtain} parameters from measurements using \code{\link[=calibrate_geometry]{calibrate_geometry()}} or
+\code{\link[=calibrate_radiometry]{calibrate_radiometry()}}, for example.
+\item \strong{Register} them in an \link{hs_registry_entry} using \code{\link[=add_geometry_spec]{add_geometry_spec()}}
+and \code{\link[=add_radiometry_spec]{add_radiometry_spec()}}, together with the system identity and
+the conditions under which they apply. Save or export the entry for reuse.
+\item \strong{Use} the specifications retrieved with \code{\link[=get_geometry_spec]{get_geometry_spec()}} and
+\code{\link[=get_radiometry_spec]{get_radiometry_spec()}} in \pkg{rcaiman} to assign viewing directions
+and correct radiometric response.
+}
+}
+
 \seealso{
 Useful links:
 \itemize{
@@ -24,6 +41,11 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Gastón Mauro Díaz \email{gastonmaurodiaz@gmail.com} (\href{https://orcid.org/0000-0002-0362-8616}{ORCID})
+
+Authors:
+\itemize{
+  \item Gastón Mauro Díaz \email{gastonmaurodiaz@gmail.com} (\href{https://orcid.org/0000-0002-0362-8616}{ORCID})
+}
 
 }
 \keyword{internal}

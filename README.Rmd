@@ -32,6 +32,24 @@ specifications combined into registry entries.
 The package also provides tools to export and read **registry snapshots**
 (YAML files) that capture a portable subset of a registry entry.
 
+## Obtain, register, use
+
+Calibration characterizes how a camera and lens system forms images. In this
+suite, the resulting parameters are used when processing images; calibration
+does not change the camera settings or install corrections in the equipment.
+
+1. **Obtain calibration parameters.** Make measurements and fit models that
+   relate image positions to viewing directions and describe the relative
+   radiometric response of the system.
+2. **Register the results.** Store the parameters in a registry entry together
+   with the system identity and the acquisition settings under which they apply.
+3. **Use the registered specifications.** Retrieve them to assign viewing
+   directions and correct radiometric response when processing images with
+   `rcaiman`.
+
+Calibration functions return fitted results. Adding those results to a registry
+entry and saving or exporting that entry are separate steps.
+
 ## Installation
 
 You can install the development version of rcaiman.registry like so:

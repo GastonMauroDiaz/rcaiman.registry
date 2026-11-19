@@ -34,6 +34,10 @@
 #'   specification, unique within the selected metadata signature.
 #' @param cfa_pattern optional character matrix of size 2 x 2 with four
 #'   distinct source band identifiers and no missing values.
+#'   For workflows using [rcaiman::complementary_gradients()], follow the
+#'   source-band naming convention documented there when defining this
+#'   pattern. [rcaiman::split_cfa()] preserves these names, allowing its
+#'   output to be used directly without spectral mapping.
 #' @param spectral_mapping optional named list of character expressions.
 #'   Names identify target bands. Expressions use source band identifiers
 #'   from `cfa_pattern`, numeric constants, and `+`, `-`, `*`, `/`, and

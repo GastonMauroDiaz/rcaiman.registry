@@ -6,7 +6,7 @@
 \title{Radiometry specification}
 \description{
 Represent a radiometry specification defining flat-field correction
-operators used by \pkg{rcaiman}
+and optional white balance used by \pkg{rcaiman}
 to obtain radiometrically consistent data from imaging systems.
 }
 \note{
@@ -38,6 +38,9 @@ A \code{radiometry_spec} is an S3 object with the following fields:
 \item{model}{Character vector identifying the flat-field model.}
 \item{parameters}{Named list of fitted parameters by aperture and band, or \code{NULL}
 for \code{lang2010}, whose coefficients are provided by the core.}
+\item{white_balance}{Optional named numeric vector of band multipliers,
+independent of aperture. See the White balance section in
+\code{\link[=add_radiometry_spec]{add_radiometry_spec()}} for estimation and application.}
 \item{rcaiman_version}{Version of the core recorded at declaration.}
 \item{date}{Date of specification declaration.}
 \item{notes}{Optional free-form documentation.}
@@ -51,7 +54,7 @@ for \code{lang2010}, whose coefficients are provided by the core.}
 A \code{radiometry_spec} is created within a
 \link{hs_registry_entry} via \code{\link[=add_radiometry_spec]{add_radiometry_spec()}}.
 
-The model identifier and its fitted parameters are validated at
+The model identifier, fitted parameters, and white-balance multipliers are validated at
 registration time (see \code{\link[=add_radiometry_spec]{add_radiometry_spec()}}). For the application of
 fitted spatial surfaces, see the "Radiometric preprocessing" section in
 \code{\link[rcaiman:trend_surface_image]{rcaiman::trend_surface_image()}}.

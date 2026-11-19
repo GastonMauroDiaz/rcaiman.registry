@@ -38,7 +38,7 @@ system, \code{off_axis_cal}, \code{dn_uncal}, \code{dn_cal}, \code{normalized_dn
 \code{off_axis} in radians. Residuals combine experimental and model errors.}
 \item{\code{vignetting_coef}}{Numeric coefficients without an intercept, in
 increasing order of degree, for \code{model = "simple_polynomial"} in
-\code{\link[=add_radiometry_spec]{add_radiometry_spec()}} or \code{\link[rcaiman:calc_relative_response]{rcaiman::flat_field_image()}}.}
+\code{\link[=add_radiometry_spec]{add_radiometry_spec()}} or \code{\link[rcaiman:flat_field_image]{rcaiman::flat_field_image()}}.}
 \item{\code{profile_uncal}, \code{profile_cal}}{Original tables, in corresponding
 row order, with \code{reference_dn}, \code{normalized_dn}, and \code{reference_weight}
 added.}
@@ -130,10 +130,10 @@ are preserved in the returned profiles.
 # query_directions contains off_axis and internal_azimuth in radians.
 # Use the same angular queries for both images.
 samples_uncal <- sample_radiometry(
-  r_uncal, ig_uncal, query_directions, candidates_uncal
+  r_uncal, g_uncal, query_directions, candidates_uncal
 )
 samples_cal <- sample_radiometry(
-  r_cal, ig_cal, query_directions, candidates_cal
+  r_cal, g_cal, query_directions, candidates_cal
 )
 # Inspect samples_uncal$points and samples_cal$points before fitting.
 calibration <- crosscalibrate_radiometry(
@@ -142,7 +142,7 @@ calibration <- crosscalibrate_radiometry(
 calibration$reference_dn
 calibration$profile_uncal
 
-ff_uncal <- flat_field_image(ig_uncal$off_axis, "simple_polynomial",
+ff_uncal <- flat_field_image(g_uncal$off_axis, "simple_polynomial",
                              calibration$vignetting_coef)
 corrected <- apply_flat_field(r_uncal, ff_uncal)
 }

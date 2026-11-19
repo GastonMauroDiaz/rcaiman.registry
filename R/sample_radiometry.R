@@ -25,6 +25,12 @@
 #' and [rcaiman::nn_spherical()] selects every candidate within the angular
 #' radius of each query. External orientation is not needed.
 #'
+#' Each query and `search_radius` define a spherical cap in the internal
+#' reference frame (see [rcaiman::nn_spherical()]). The image coverage and
+#' eligible sampling indices determine which pixels are available within it.
+#' In cross-calibration, the same query and radius define the same angular
+#' cap in both aligned systems, even when their image projections differ.
+#'
 #' The measurement is the arithmetic mean of the selected pixel values, without
 #' distance or solid-angle weighting. A pixel may contribute to more than one
 #' query. Its row is then repeated in `points`, with the corresponding query
@@ -35,12 +41,12 @@
 #' pixels before passing `measurements` to [calibrate_radiometry()] or paired
 #' measurement tables to [crosscalibrate_radiometry()]. Use
 #' [rcaiman::rem_unselected()] beforehand with a mask of eligible pixels.
-#' Combine it with `!is.na(r)`, `!is.na(internal_geometry$off_axis)`, and
-#' `!is.na(internal_geometry$internal_azimuth)` to exclude missing image
+#' Combine it with `!is.na(r)`, `!is.na(g$off_axis)`, and
+#' `!is.na(g$internal_azimuth)` to exclude missing image
 #' values or internal directions.
 #'
 #' @param r numeric [terra::SpatRaster-class] with one band to sample.
-#' @param internal_geometry [terra::SpatRaster-class] from
+#' @param g [terra::SpatRaster-class] from
 #'   [rcaiman::set_internal_geometry()], on the same grid as `r`.
 #' @param query_directions data frame with finite numeric `off_axis` in
 #'   `[0, pi]` and `internal_azimuth` in `[0, 2 * pi)`, both in radians.
@@ -128,20 +134,20 @@
 #'   normalization_radius = 30,
 #'   normalization_angle = 90
 #' )
-#' ig <- set_internal_geometry(c(40, 30), geometry)
+#' g <- set_internal_geometry(c(40, 30), geometry)
 #'
 #' # Synthetic digital numbers, for an executable example.
-#' r <- 1000 * (1 - 0.15 * (ig[["off_axis"]] * pi / 180)^2)
+#' r <- 1000 * (1 - 0.15 * (g[["off_axis"]] * pi / 180)^2)
 #' query_coord <- data.frame(x = c(19.5, 22.5, 25.5, 28.5, 31.5),
 #'                           y_down = 14.5)
 #' query_indices <- indices_from_coord(query_coord$x, query_coord$y_down)
-#' query_directions <- add_directions(query_indices, ig)
+#' query_directions <- add_directions(query_indices, g)
 #'
 #' # In a project, these candidates would come from the manually chosen mask.
 #' sampling_indices <- expand.grid(col = 1:40, row = 1:30)
-#' m <- !is.na(r) & !is.na(ig$off_axis) & !is.na(ig$internal_azimuth)
+#' m <- !is.na(r) & !is.na(g$off_axis) & !is.na(g$internal_azimuth)
 #' sampling_indices <- rem_unselected(sampling_indices, m)
-#' samples <- sample_radiometry(r, ig, query_directions, sampling_indices,
+#' samples <- sample_radiometry(r, g, query_directions, sampling_indices,
 #'                              search_radius = 4, group = "3")
 #' plot(r)
 #' pixels <- samples$points
@@ -156,15 +162,15 @@
 #'
 #' # Angular queries can also be generated directly, without digitization.
 #' query_directions <- fibonacci_directions(10, max_off_axis_angle = 60)
-#' samples <- sample_radiometry(r, ig, query_directions, sampling_indices)
+#' samples <- sample_radiometry(r, g, query_directions, sampling_indices)
 #'
 #' # Reuse query_directions for another image when cross-calibrating.
-sample_radiometry <- function(r, internal_geometry, query_directions,
+sample_radiometry <- function(r, g, query_directions,
                                sampling_indices, search_radius = 2,
                                group = "1") {
   .assert_single_layer(r)
-  .assert_spatraster(internal_geometry)
-  .assert_same_geom(r, internal_geometry)
+  .assert_spatraster(g)
+  .assert_same_geom(r, g)
   .check_vector(group, "character", 1)
   if (!nzchar(group)) stop("`group` must not be empty.", call. = FALSE)
   .check_columns(query_directions, c("off_axis", "internal_azimuth"),
@@ -180,7 +186,7 @@ sample_radiometry <- function(r, internal_geometry, query_directions,
   .check_columns(sampling_indices, c("col", "row"),
                   c("group", "sample_id", "query_id", "distance", "dn"))
   queries <- query_directions
-  candidates <- add_directions(sampling_indices, internal_geometry)
+  candidates <- add_directions(sampling_indices, g)
   # Rename only the extraction copy, so the image's band name is preserved.
   band <- r[[1]]
   names(band) <- "dn"

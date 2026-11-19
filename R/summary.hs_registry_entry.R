@@ -24,7 +24,14 @@ summary.hs_registry_entry <- function(object, ...) {
         if (length(rad_ids)) {
           cat(sprintf("                Radiometry specifications (%d):\n",
                       length(rad_ids)))
-          for (rs in sort(rad_ids)) cat(sprintf("                  * %s\n", rs))
+          for (rs in sort(rad_ids)) {
+            cat(sprintf("                  * %s\n", rs))
+            balance <- object[[ems]]$bands[[bs]]$geometry[[gs]]$radiometry[[rs]]$white_balance
+            if (!is.null(balance)) {
+              cat("                      White balance: ",
+                  paste(names(balance), collapse = ", "), "\n", sep = "")
+            }
+          }
         } else {
           cat("                Radiometry specifications: none\n")
         }

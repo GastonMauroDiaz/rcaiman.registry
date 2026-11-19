@@ -154,9 +154,9 @@
 #' # Read corresponding points digitized in the original image grids.
 #' pts_cal <- read_points("points_reference.csv")
 #' pts_uncal <- read_points("points_uncalibrated.csv")
-#' ig_cal <- set_internal_geometry(reference_dim, reference_geometry)
+#' g_cal <- set_internal_geometry(reference_dim, reference_geometry)
 #' indices <- indices_from_coord(pts_cal$x, pts_cal$y_down)
-#' directions <- add_directions(indices, internal_geometry = ig_cal)
+#' directions <- add_directions(indices, g = g_cal)
 #'
 #' # Estimate the center from a separate point layer on a circular feature.
 #' center_points <- read_points("points_center.csv")
@@ -188,7 +188,7 @@
 #'   max_off_axis_angle = 90
 #' )
 #' geometry <- get_geometry_spec(entry, "raw", "bands", "crosscalibration")
-#' ig <- set_internal_geometry(uncalibrated_dim, geometry)
+#' g <- set_internal_geometry(uncalibrated_dim, geometry)
 #'
 #' # Alternatively, fit the anisotropic model to the same paired points.
 #' calibration <- crosscalibrate_geometry(
@@ -211,7 +211,7 @@
 #' )
 #'
 #' geometry <- get_geometry_spec(entry, "raw", "bands", "crosscalibration_anisotropic")
-#' ig <- set_internal_geometry(uncalibrated_dim, geometry)
+#' g <- set_internal_geometry(uncalibrated_dim, geometry)
 #' calibration$ds$angular_error
 #' }
 crosscalibrate_geometry <- function(pts_uncal,

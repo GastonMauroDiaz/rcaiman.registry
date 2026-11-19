@@ -13,6 +13,7 @@ add_radiometry_spec(
   model = NULL,
   rcaiman_version = NULL,
   parameters = NULL,
+  white_balance = NULL,
   date = NULL,
   notes = NULL,
   contact_information = NULL
@@ -35,7 +36,7 @@ specification to which the radiometry spec will be attached.}
 Must use snake_case (lowercase letters, numbers, and underscores only)}
 
 \item{model}{character vector of length one. Angular model identifier for
-\code{\link[rcaiman:calc_relative_response]{rcaiman::flat_field_image()}}: \code{"simple_polynomial"},
+\code{\link[rcaiman:flat_field_image]{rcaiman::flat_field_image()}}: \code{"simple_polynomial"},
 \code{"free_form_polynomial"}, or \code{"lang2010"}. Alternatively,
 \code{"trend_surface_image"} selects the general surface
 evaluator \code{\link[rcaiman:trend_surface_image]{rcaiman::trend_surface_image()}} to model relative response.
@@ -63,6 +64,11 @@ models, each leaf is a non-empty numeric vector. Pass the selected leaf
 unchanged to the core evaluator. Do not supply full fitted model objects
 or calibration observations.}
 
+\item{white_balance}{optional named numeric vector of band multipliers.
+Values must be finite and strictly positive, with unique nonempty band
+names. Use the names of the bands on which the balance was estimated.
+\code{NULL} means no white balance is registered, not that all factors are one.}
+
 \item{date}{optional \code{\link{Date}} object. Date when the specification was added
 to the registry. If \code{NULL}, the current system date is used automatically.}
 
@@ -77,14 +83,14 @@ information for the specification maintainer or responsible person.}
 A \link{hs_registry_entry} object with the \link{radiometry_spec} appended to the selected \link{geometry_spec}.
 }
 \description{
-Add a \link{radiometry_spec} declaring a flat-field correction model to a
-\link{hs_registry_entry} object.
+Add a \link{radiometry_spec} declaring a flat-field correction model and an
+optional white balance to a \link{hs_registry_entry} object.
 }
 \details{
 The specification must include a valid
 \code{model} identifier. Fitted models also require \code{parameters} organized by
 aperture and then band. Angular models are evaluated by \code{\link[rcaiman:calc_relative_response]{rcaiman::calc_relative_response()}}
-and \code{\link[rcaiman:calc_relative_response]{rcaiman::flat_field_image()}}. Package version is stored for traceability and
+and \code{\link[rcaiman:flat_field_image]{rcaiman::flat_field_image()}}. Package version is stored for traceability and
 reproducibility purposes.
 
 The empirical model \code{lang2010} contains its coefficients in
@@ -94,6 +100,34 @@ the acquisition aperture when evaluating it with the off-axis angles.
 Registering this model declares its applicability to the selected system;
 it does not represent a new fit to calibration observations.
 }
+\section{White balance}{
+
+A white balance sets the relative scaling of bands with respect to a chosen
+white reference. It is stored separately from the flat-field parameters and
+applies independently of aperture.
+
+To estimate the multipliers, first correct the reference image for flat-field
+response. For example, let \code{caim} contain the corrected bands of an photometric
+sphere image and \code{m} select valid, unsaturated reference measurements:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{mu <- apply(caim[m], 2, median)
+white_balance <- mean(mu) / mu
+}\if{html}{\out{</div>}}
+
+Multiplying each band by its factor makes the reference medians equal. .
+Equal band responses define the chosen white reference; this is not a full
+colorimetric calibration.
+
+For subsequent photographs, apply the registered factors to the same bands
+after flat-field correction and before \code{\link[rcaiman:complementary_gradients]{rcaiman::complementary_gradients()}}.
+Match factors by band name, not by layer position:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{for (band in names(radiometry$white_balance)) \{
+  caim[[band]] <- caim[[band]] * radiometry$white_balance[[band]]
+\}
+}\if{html}{\out{</div>}}
+}
+
 \examples{
 entry <- new_registry_entry("example", device = "Example device")
 entry <- add_signature(
@@ -151,14 +185,34 @@ ff <- trend_surface_image(r, radiometry$parameters[["5"]]$Blue)
 ff
 summary(entry)
 
+# Synthetic flat-field-corrected white-reference measurements.
+caim <- c(r, r, r, r)
+names(caim) <- c("Green", "Magenta", "Yellow", "Cyan")
+terra::values(caim) <- matrix(rep(c(1416, 2167, 1661, 1466),
+  each = terra::ncell(caim)), ncol = 4)
+mu <- apply(terra::values(caim), 2, median)
+entry <- add_radiometry_spec(
+  entry, "raw", "bands", "radial", "balanced",
+  model = "trend_surface_image",
+  parameters = list("5" = setNames(rep(list(fitted_parameters), 4), names(mu))),
+  white_balance = mean(mu) / mu,
+  notes = "Synthetic white reference for this example."
+)
+radiometry <- get_radiometry_spec(entry, "raw", "bands", "radial", "balanced")
+for (band in names(radiometry$white_balance)) {
+  caim[[band]] <- caim[[band]] * radiometry$white_balance[[band]]
+}
+apply(terra::values(caim), 2, median)
+summary(entry)
+
 # An empirical model has no fitted parameters to register.
 entry <- add_radiometry_spec(
   entry, "raw", "bands", "radial", "lang", model = "lang2010"
 )
 lang <- get_radiometry_spec(entry, "raw", "bands", "radial", "lang")
 geometry <- get_geometry_spec(entry, "raw", "bands", "radial")
-ig <- set_internal_geometry(entry$raw$dim, geometry)
-ff <- flat_field_image(ig$off_axis, lang$model, aperture = 5)
+g <- set_internal_geometry(entry$raw$dim, geometry)
+ff <- flat_field_image(g$off_axis, lang$model, aperture = 5)
 ff
 
 
@@ -181,7 +235,7 @@ ff
 
   summary(my_entry)
   simple <- get_radiometry_spec(my_entry, "raw", "cygm", "simple_method", "simple_method")
-  ff <- flat_field_image(ig$off_axis, simple$model, parameters = simple$parameters$`0`$Cyan)
+  ff <- flat_field_image(g$off_axis, simple$model, parameters = simple$parameters$`0`$Cyan)
   ff
   plot(ff)
 }

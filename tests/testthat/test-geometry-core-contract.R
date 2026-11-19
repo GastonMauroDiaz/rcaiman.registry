@@ -26,20 +26,20 @@ test_that("registry geometry passes directly through the oriented core workflow"
   spec <- geometry_contract_spec(max_observed_off_axis_angle = 45)
   plain <- unclass(spec)
   original <- spec
-  ig <- set_internal_geometry(c(8, 6), spec)
-  expect_equal(terra::values(ig),
+  g <- set_internal_geometry(c(8, 6), spec)
+  expect_equal(terra::values(g),
                  terra::values(set_internal_geometry(c(8, 6), plain)))
-  d <- direction_image(ig, sensor_rotation = 90, azimuth_rotation = 70,
+  d <- direction_image(g, sensor_rotation = 90, azimuth_rotation = 70,
                         elevation = 32.5)
   indices <- expand.grid(col = 1:8, row = 1:6)
-  indices <- rem_unselected(indices, !is.na(ig$off_axis) & !is.na(ig$internal_azimuth))
+  indices <- rem_unselected(indices, !is.na(g$off_axis) & !is.na(g$internal_azimuth))
   points <- add_directions(indices, d = d)
   projected <- reproject_points(points, spec, sensor_rotation = 90,
                                  azimuth_rotation = 70, elevation = 32.5)
-  xy <- terra::xyFromCell(ig, seq_len(terra::ncell(ig)))
+  xy <- terra::xyFromCell(g, seq_len(terra::ncell(g)))
   expect_equal(projected$x, xy[, 1], tolerance = 1e-8)
   expect_equal(projected$y_down, 6 - xy[, 2], tolerance = 1e-8)
-  r <- ig[[1]]
+  r <- g[[1]]
   terra::values(r) <- seq_len(terra::ncell(r))
   out <- reproject_image(
     r, d, c(8, 6), spec, sensor_rotation = 90, azimuth_rotation = 70,
@@ -116,9 +116,9 @@ test_that("anisotropic specs use internal parameters without radial requirements
   expect_identical(spec$parameters, parameters)
   expect_null(spec$normalization_radius)
   expect_null(spec$normalization_angle)
-  ig <- set_internal_geometry(c(8, 6), spec)
-  expect_true(all(is.finite(terra::values(ig))))
-  expect_equal(terra::values(ig), terra::values(set_internal_geometry(
+  g <- set_internal_geometry(c(8, 6), spec)
+  expect_true(all(is.finite(terra::values(g))))
+  expect_equal(terra::values(g), terra::values(set_internal_geometry(
     c(8, 6), list(model = spec$model, center_of_vision = spec$center_of_vision,
                  parameters = parameters)
   )))

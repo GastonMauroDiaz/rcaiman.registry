@@ -12,7 +12,8 @@
 #' selected geometry. Other branches are not exported.
 #'
 #' The reader rebuilds the branch through the specification constructors,
-#' restoring dates, the CFA matrix, and model parameters. The resulting
+#' restoring dates, the CFA matrix, model parameters, and named white-balance
+#' multipliers when registered. The resulting
 #' geometry can be passed directly to [rcaiman::set_internal_geometry()];
 #' radiometry parameters can be passed to their declared core evaluator.
 #'
@@ -191,6 +192,16 @@ read_registry_snapshot <- function(file) {
         } else unlist(p)
         })
       })
+    }
+    if (is.list(radiometry$white_balance)) {
+      if (!length(radiometry$white_balance) ||
+          !all(vapply(radiometry$white_balance, function(x) {
+            is.numeric(x) && is.null(dim(x)) && length(x) == 1L
+          }, logical(1)))) {
+        stop("Snapshot `white_balance` must map band names to numeric multipliers.",
+             call. = FALSE)
+      }
+      radiometry$white_balance <- unlist(radiometry$white_balance, use.names = TRUE)
     }
     radiometry <- do.call(.new_radiometry_spec, radiometry)
     geometry$radiometry[[radiometry$id]] <- radiometry

@@ -152,3 +152,19 @@
   }
   invisible(TRUE)
 }
+
+.check_white_balance <- function(white_balance) {
+  if (is.null(white_balance)) return(invisible(TRUE))
+  if (!is.numeric(white_balance) || !is.null(dim(white_balance)) ||
+      !length(white_balance) || any(!is.finite(white_balance)) ||
+      any(white_balance <= 0)) {
+    stop("`white_balance` must be a non-empty numeric vector of positive, finite multipliers.",
+         call. = FALSE)
+  }
+  bands <- names(white_balance)
+  if (is.null(bands) || anyNA(bands) || any(!nzchar(trimws(bands))) ||
+      anyDuplicated(bands)) {
+    stop("`white_balance` must have unique, nonempty band names.", call. = FALSE)
+  }
+  invisible(TRUE)
+}

@@ -86,21 +86,21 @@ test_that("sampling two original grids yields a reusable radiometry specificatio
   geometry <- list(model = "radial_projection", parameters = equidistant_coef,
                     center_of_vision = c(12, 10), normalization_radius = 16,
                     normalization_angle = 90)
-  ig_uncal <- set_internal_geometry(c(24, 20), geometry)
+  g_uncal <- set_internal_geometry(c(24, 20), geometry)
   geometry_cal <- geometry
   geometry_cal$center_of_vision <- c(15, 12)
-  ig_cal <- set_internal_geometry(c(30, 24), geometry_cal)
-  ff_cal <- flat_field_image(ig_cal$off_axis, "simple_polynomial", c(-.1, -.02))
-  r_cal <- apply_flat_field((200 + ig_cal$off_axis) * ff_cal, ff_cal)
-  response <- flat_field_image(ig_uncal$off_axis, "simple_polynomial", c(-.15, -.03))
-  r_uncal <- 2 * (200 + ig_uncal$off_axis) * response
+  g_cal <- set_internal_geometry(c(30, 24), geometry_cal)
+  ff_cal <- flat_field_image(g_cal$off_axis, "simple_polynomial", c(-.1, -.02))
+  r_cal <- apply_flat_field((200 + g_cal$off_axis) * ff_cal, ff_cal)
+  response <- flat_field_image(g_uncal$off_axis, "simple_polynomial", c(-.15, -.03))
+  r_uncal <- 2 * (200 + g_uncal$off_axis) * response
   query_uncal <- data.frame(col = c(12, 14, 16, 18, 20, 22), row = 10)
-  query_directions <- add_directions(query_uncal, ig_uncal)
+  query_directions <- add_directions(query_uncal, g_uncal)
   candidates_uncal <- expand.grid(col = 8:23, row = 8:12)
   candidates_cal <- transform(candidates_uncal, col = col + 3, row = row + 2)
-  su <- sample_radiometry(r_uncal, ig_uncal, query_directions, candidates_uncal,
+  su <- sample_radiometry(r_uncal, g_uncal, query_directions, candidates_uncal,
                           search_radius = 2, group = "target")
-  sc <- sample_radiometry(r_cal, ig_cal, query_directions, candidates_cal,
+  sc <- sample_radiometry(r_cal, g_cal, query_directions, candidates_cal,
                           search_radius = 2, group = "reference")
   expect_true(all(su$measurements$n_samples == 1))
   expect_equal(su$measurements$off_axis, sc$measurements$off_axis)
@@ -126,7 +126,7 @@ test_that("sampling two original grids yields a reusable radiometry specificatio
   entry <- add_radiometry_spec(entry, "raw", "bands", "radial", "cross",
     model = "simple_polynomial", parameters = list("5" = list(Blue = fit$vignetting_coef)))
   spec <- get_radiometry_spec(entry, "raw", "bands", "radial", "cross")
-  ff <- flat_field_image(ig_uncal$off_axis, spec$model, spec$parameters[["5"]]$Blue)
+  ff <- flat_field_image(g_uncal$off_axis, spec$model, spec$parameters[["5"]]$Blue)
   expected <- calc_relative_response(u$off_axis, spec$model,
                                      spec$parameters[["5"]]$Blue, units = "radian")
   names(ff) <- "response"

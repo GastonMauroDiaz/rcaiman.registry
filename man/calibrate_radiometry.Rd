@@ -34,7 +34,9 @@ increasing order of degree and without an intercept.}
 }
 \description{
 Normalize radiometric measurements to the optical axis and fit a radial
-relative-response model.
+relative-response model. The returned coefficients can be registered with
+\code{\link[=add_radiometry_spec]{add_radiometry_spec()}} and used by \code{\link[rcaiman:flat_field_image]{rcaiman::flat_field_image()}}
+to construct a correction image for subsequent radiometric preprocessing.
 }
 \details{
 \code{\link[=sample_radiometry]{sample_radiometry()}} prepares the measurements and the pixels contributing

@@ -53,7 +53,8 @@ its interpretation without selecting a geometry. Radiometry requires a
 selected geometry. Other branches are not exported.
 
 The reader rebuilds the branch through the specification constructors,
-restoring dates, the CFA matrix, and model parameters. The resulting
+restoring dates, the CFA matrix, model parameters, and named white-balance
+multipliers when registered. The resulting
 geometry can be passed directly to \code{\link[rcaiman:set_internal_geometry]{rcaiman::set_internal_geometry()}};
 radiometry parameters can be passed to their declared core evaluator.
 

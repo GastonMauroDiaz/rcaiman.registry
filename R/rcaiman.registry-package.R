@@ -4,6 +4,20 @@
 #' [hs_registry_entry] for the definition of hemispherical imaging system
 #' used in this registry.
 #'
+#' @section Obtain, register, use:
+#' Calibration characterizes how the imaging system forms images. The resulting
+#' parameters are used in subsequent image processing; they do not change
+#' the camera settings or install corrections in the equipment.
+#'
+#' 1. **Obtain** parameters from measurements using [calibrate_geometry()] or
+#'    [calibrate_radiometry()], for example.
+#' 2. **Register** them in an [hs_registry_entry] using [add_geometry_spec()]
+#'    and [add_radiometry_spec()], together with the system identity and
+#'    the conditions under which they apply. Save or export the entry for reuse.
+#' 3. **Use** the specifications retrieved with [get_geometry_spec()] and
+#'    [get_radiometry_spec()] in \pkg{rcaiman} to assign viewing directions
+#'    and correct radiometric response.
+#'
 #' @keywords internal
 "_PACKAGE"
 

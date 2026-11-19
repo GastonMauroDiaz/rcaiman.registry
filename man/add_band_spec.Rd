@@ -26,7 +26,11 @@ signature containing the selected band specification.}
 specification, unique within the selected metadata signature.}
 
 \item{cfa_pattern}{optional character matrix of size 2 x 2 with four
-distinct source band identifiers and no missing values.}
+distinct source band identifiers and no missing values.
+For workflows using \code{\link[rcaiman:complementary_gradients]{rcaiman::complementary_gradients()}}, follow the
+source-band naming convention documented there when defining this
+pattern. \code{\link[rcaiman:split_cfa]{rcaiman::split_cfa()}} preserves these names, allowing its
+output to be used directly without spectral mapping.}
 
 \item{spectral_mapping}{optional named list of character expressions.
 Names identify target bands. Expressions use source band identifiers

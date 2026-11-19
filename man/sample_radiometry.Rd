@@ -6,7 +6,7 @@
 \usage{
 sample_radiometry(
   r,
-  internal_geometry,
+  g,
   query_directions,
   sampling_indices,
   search_radius = 2,
@@ -16,7 +16,7 @@ sample_radiometry(
 \arguments{
 \item{r}{numeric \link[terra:SpatRaster-class]{terra::SpatRaster} with one band to sample.}
 
-\item{internal_geometry}{\link[terra:SpatRaster-class]{terra::SpatRaster} from
+\item{g}{\link[terra:SpatRaster-class]{terra::SpatRaster} from
 \code{\link[rcaiman:set_internal_geometry]{rcaiman::set_internal_geometry()}}, on the same grid as \code{r}.}
 
 \item{query_directions}{data frame with finite numeric \code{off_axis} in
@@ -26,7 +26,7 @@ columns are metadata and are not used to locate or select pixels.}
 
 \item{sampling_indices}{data frame with positive
 integer-like \code{col} and \code{row} columns. Convert digitized coordinates with
-\code{\link[rcaiman:y_down_from_y]{rcaiman::indices_from_coord()}}. Additional columns are preserved.}
+\code{\link[rcaiman:indices_from_coord]{rcaiman::indices_from_coord()}}. Additional columns are preserved.}
 
 \item{search_radius}{positive numeric vector of length one, at most 180.
 Neighborhood radius in degrees. Defaults to 2.}
@@ -76,6 +76,12 @@ rcaiman-projects. \code{\link[rcaiman:add_directions]{rcaiman::add_directions()}
 and \code{\link[rcaiman:nn_spherical]{rcaiman::nn_spherical()}} selects every candidate within the angular
 radius of each query. External orientation is not needed.
 
+Each query and \code{search_radius} define a spherical cap in the internal
+reference frame (see \code{\link[rcaiman:nn_spherical]{rcaiman::nn_spherical()}}). The image coverage and
+eligible sampling indices determine which pixels are available within it.
+In cross-calibration, the same query and radius define the same angular
+cap in both aligned systems, even when their image projections differ.
+
 The measurement is the arithmetic mean of the selected pixel values, without
 distance or solid-angle weighting. A pixel may contribute to more than one
 query. Its row is then repeated in \code{points}, with the corresponding query
@@ -86,8 +92,8 @@ Digital numbers are returned without normalization. Inspect the selected
 pixels before passing \code{measurements} to \code{\link[=calibrate_radiometry]{calibrate_radiometry()}} or paired
 measurement tables to \code{\link[=crosscalibrate_radiometry]{crosscalibrate_radiometry()}}. Use
 \code{\link[rcaiman:rem_unselected]{rcaiman::rem_unselected()}} beforehand with a mask of eligible pixels.
-Combine it with \code{!is.na(r)}, \code{!is.na(internal_geometry$off_axis)}, and
-\code{!is.na(internal_geometry$internal_azimuth)} to exclude missing image
+Combine it with \code{!is.na(r)}, \code{!is.na(g$off_axis)}, and
+\code{!is.na(g$internal_azimuth)} to exclude missing image
 values or internal directions.
 }
 \note{
@@ -146,20 +152,20 @@ geometry <- list(
   normalization_radius = 30,
   normalization_angle = 90
 )
-ig <- set_internal_geometry(c(40, 30), geometry)
+g <- set_internal_geometry(c(40, 30), geometry)
 
 # Synthetic digital numbers, for an executable example.
-r <- 1000 * (1 - 0.15 * (ig[["off_axis"]] * pi / 180)^2)
+r <- 1000 * (1 - 0.15 * (g[["off_axis"]] * pi / 180)^2)
 query_coord <- data.frame(x = c(19.5, 22.5, 25.5, 28.5, 31.5),
                           y_down = 14.5)
 query_indices <- indices_from_coord(query_coord$x, query_coord$y_down)
-query_directions <- add_directions(query_indices, ig)
+query_directions <- add_directions(query_indices, g)
 
 # In a project, these candidates would come from the manually chosen mask.
 sampling_indices <- expand.grid(col = 1:40, row = 1:30)
-m <- !is.na(r) & !is.na(ig$off_axis) & !is.na(ig$internal_azimuth)
+m <- !is.na(r) & !is.na(g$off_axis) & !is.na(g$internal_azimuth)
 sampling_indices <- rem_unselected(sampling_indices, m)
-samples <- sample_radiometry(r, ig, query_directions, sampling_indices,
+samples <- sample_radiometry(r, g, query_directions, sampling_indices,
                              search_radius = 4, group = "3")
 plot(r)
 pixels <- samples$points
@@ -174,7 +180,7 @@ calibration <- calibrate_radiometry(samples$measurements, degree = 2)
 
 # Angular queries can also be generated directly, without digitization.
 query_directions <- fibonacci_directions(10, max_off_axis_angle = 60)
-samples <- sample_radiometry(r, ig, query_directions, sampling_indices)
+samples <- sample_radiometry(r, g, query_directions, sampling_indices)
 
 # Reuse query_directions for another image when cross-calibrating.
 }

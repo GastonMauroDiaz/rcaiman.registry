@@ -7,12 +7,12 @@ radial_crosscalibration_fixture <- function(reference_model = "radial_projection
       sin_internal_azimuth_coef = c(0, 1),
       cos_internal_azimuth_coef = c(-1, 0), atan_scale = .6)
   }
-  ig <- set_internal_geometry(c(200, 160), geometry)
+  g <- set_internal_geometry(c(200, 160), geometry)
   # Continuous reference coordinates are explicitly sampled on its pixel grid.
   reference_coord <- data.frame(x = c(97.2, 112.7, 51.3, 160.4, 10.1, 180.9, 40.6),
                                 y_down = c(72.7, 61.2, 40.9, 120.3, 10.8, 151.1, 140.4))
   indices <- indices_from_coord(reference_coord$x, reference_coord$y_down)
-  directions <- add_directions(indices, internal_geometry = ig)
+  directions <- add_directions(indices, g = g)
   center <- c(170, 140)
   a <- directions$off_axis
   radius <- 40 * a + 5 * a^2 + 2 * a^3
@@ -64,17 +64,17 @@ test_that("radial cross-calibration transfers either reference into usable geome
     entry <- radial_crosscalibration_entry(fit)
     spec <- get_geometry_spec(entry, "raw", "bands", "crosscalibration")
     expect_null(spec$max_observed_off_axis_angle)
-    ig <- set_internal_geometry(entry$raw$dim, spec)
+    g <- set_internal_geometry(entry$raw$dim, spec)
     known <- list(model = "radial_projection", center_of_vision = f$center,
       parameters = c(40, 5, 2) / reference_radius,
       normalization_radius = reference_radius, normalization_angle = 60,
       max_off_axis_angle = 150)
-    expect_equal(values(ig), values(set_internal_geometry(c(360, 300), known)),
+    expect_equal(values(g), values(set_internal_geometry(c(360, 300), known)),
                  tolerance = 1e-8)
     # Verify directions at selected target cells, after the continuous fit.
     target_indices <- indices_from_coord(f$pts_uncal$x, f$pts_uncal$y_down)
-    target_indices <- rem_unselected(target_indices, !is.na(ig$off_axis) & !is.na(ig$internal_azimuth))
-    directions <- add_directions(target_indices, internal_geometry = ig)
+    target_indices <- rem_unselected(target_indices, !is.na(g$off_axis) & !is.na(g$internal_azimuth))
+    directions <- add_directions(target_indices, g = g)
     cells <- coord_from_indices(target_indices$col, target_indices$row)
     measured_radius <- sqrt((cells$x - f$center[1])^2 + (cells$y_down - f$center[2])^2)
     expect_equal(calc_relative_radius(directions$off_axis, fit$projection_coef,
@@ -176,13 +176,13 @@ anisotropic_crosscalibration_fixture <- function(reference = "anisotropic_projec
   geometry <- list(model = reference, center_of_vision = ref_center,
     parameters = if (reference == "anisotropic_projection") parameters else 2 / pi,
     normalization_radius = 40, normalization_angle = 90, max_off_axis_angle = 150)
-  ig <- set_internal_geometry(c(80, 60), geometry)
+  g <- set_internal_geometry(c(80, 60), geometry)
   ref_coord <- coord_from_indices(
     c(34, 33, 18, 65, 8, 75, 45, 70, 22, 58, 12, 40),
     c(4, 4, 15, 23, 46, 50, 40, 6, 30, 55, 10, 42))
   digitized <- ref_coord + .1
   pts_cal <- add_directions(indices_from_coord(digitized$x, digitized$y_down),
-                            internal_geometry = ig)
+                            g = g)
   center <- c(36, 24) * scale
   pts_uncal <- data.frame(x = center[1] + scale * (ref_coord$x - ref_center[1]),
     y_down = center[2] + scale * (ref_coord$y_down - ref_center[2]),
@@ -230,9 +230,9 @@ test_that("anisotropic cross-calibration follows the reference-to-registry workf
       center_of_vision = fit$center_of_vision)
     spec <- get_geometry_spec(entry, "raw", "bands", "crosscalibration")
     expect_null(spec$max_observed_off_axis_angle)
-    ig <- set_internal_geometry(entry$raw$dim, spec)
+    g <- set_internal_geometry(entry$raw$dim, spec)
     indices <- indices_from_coord(f$pts_uncal$x, f$pts_uncal$y_down)
-    predicted <- add_directions(indices, internal_geometry = ig)
+    predicted <- add_directions(indices, g = g)
     expect_equal(predicted$off_axis, fit$ds$fitted_off_axis)
     difference <- predicted$internal_azimuth - fit$ds$fitted_internal_azimuth
     expect_equal(atan2(sin(difference), cos(difference)), rep(0, nrow(predicted)))
@@ -279,9 +279,9 @@ test_that("anisotropic residuals are reported without compensating or filtering"
     fit$ds$fitted_off_axis, fit$ds$fitted_internal_azimuth))
   expect_true(any(fit$ds$angular_error > 0))
   expect_true(all(abs(fit$ds$internal_azimuth_residual) <= pi))
-  ig <- set_internal_geometry(f$dim, list(model = "anisotropic_projection",
+  g <- set_internal_geometry(f$dim, list(model = "anisotropic_projection",
     center_of_vision = f$center, parameters = fit$parameters))
-  predicted <- add_directions(indices_from_coord(f$pts_uncal$x, f$pts_uncal$y_down), ig)
+  predicted <- add_directions(indices_from_coord(f$pts_uncal$x, f$pts_uncal$y_down), g)
   expect_equal(predicted$off_axis, fit$ds$fitted_off_axis)
   expect_equal(predicted$internal_azimuth, fit$ds$fitted_internal_azimuth)
 })
@@ -339,6 +339,6 @@ test_that("a fitted circle center is explicitly snapped before cross-calibration
   entry <- radial_crosscalibration_entry(fit)
   spec <- get_geometry_spec(entry, "raw", "bands", "crosscalibration")
   expect_identical(spec$center_of_vision, center)
-  ig <- set_internal_geometry(entry$raw$dim, spec)
-  expect_identical(names(ig), c("off_axis", "internal_azimuth"))
+  g <- set_internal_geometry(entry$raw$dim, spec)
+  expect_identical(names(g), c("off_axis", "internal_azimuth"))
 })

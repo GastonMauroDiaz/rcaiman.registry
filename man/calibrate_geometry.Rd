@@ -45,7 +45,9 @@ and snap to integer coordinates before supplying the center to
 }
 \description{
 Fit a radial projection from image coordinates of pins at known off-axis
-angles.
+angles. The returned parameters can be registered with
+\code{\link[=add_geometry_spec]{add_geometry_spec()}} and used by \code{\link[rcaiman:set_internal_geometry]{rcaiman::set_internal_geometry()}}
+to assign internal viewing directions to image pixels.
 }
 \details{
 The simple method described by
@@ -69,7 +71,7 @@ in radians, as in \code{\link[=crosscalibrate_geometry]{crosscalibrate_geometry(
 constructing a \link{geometry_spec}, where normalization and monotonicity over
 the chosen calculation interval are checked. A separately measured perimeter
 radius can be divided by \code{normalization_radius} and converted to an
-estimated off-axis angle with \code{\link[rcaiman:calc_relative_radius]{rcaiman::calc_off_axis_angle()}}.
+estimated off-axis angle with \code{\link[rcaiman:calc_off_axis_angle]{rcaiman::calc_off_axis_angle()}}.
 }
 \note{
 To calibrate different directions, think of the fisheye image as an analog
@@ -83,7 +85,6 @@ portrait mode.
 
 \subsection{Materials}{
 \itemize{
-\item this package and \href{https://imagej.net/ij/download.html}{ImageJ}
 \item camera and lens
 \item tripod
 \item standard yoga mat
@@ -166,7 +167,7 @@ The four off-axis angles are \code{atan((1:4) / 3) * 180 / pi}, approximately
 
 \href{https://github.com/GastonMauroDiaz/rcaiman-projects}{rcaiman-projects}
 offers a measuring tool in View>Measure triangle. It can be used to measure
-radius. The center of vision can be obtained \code{\link[=calc_center_of_vision]{calc_center_of_vision()}}.
+radius. The center of vision can be obtained with \code{\link[=calc_center_of_vision]{calc_center_of_vision()}}.
 }
 
 \subsection{Estimating the scale}{
@@ -257,7 +258,7 @@ geometry <- list(
   normalization_angle = calibration$normalization_angle,
   max_off_axis_angle = 90
 )
-ig <- set_internal_geometry(c(1288, 962), geometry)
+g <- set_internal_geometry(c(1288, 962), geometry)
 
 # The same pixel projection with a different normalization reference.
 calibration_60 <- calibrate_geometry(calibration_points_coord,
