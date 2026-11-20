@@ -90,6 +90,8 @@
 #'   `pts_uncal`; both tables must have the same number of rows.
 #' @param model character vector of length one. Model to fit:
 #'   `"radial_projection"` or `"anisotropic_projection"`.
+#'   The anisotropic model interface is experimental and may change without
+#'   a deprecation period; see [rcaiman::set_internal_geometry()].
 #' @param center_of_vision integer-like numeric vector of length two.
 #'   Definitive optical center `c(x, y_down)` in the uncalibrated image,
 #'   measured from its upper-left corner. Integer coordinates lie on pixel

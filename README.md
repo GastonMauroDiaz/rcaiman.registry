@@ -1,12 +1,10 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# rcaiman.registry
+# rcaiman.registry <img src="man/figures/logo.png" align="right" width="120" height="120" alt="rcaiman suite logo" />
 
 <!-- badges: start -->
 
-[![Lifecycle:
-experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
 `rcaiman.registry` provides the infrastructure used by `rcaiman` to
@@ -245,10 +243,10 @@ The functions `calibrate_geometry()`, `sample_radiometry()`, and
 `calibrate_radiometry()` provide support for implementing the simple
 calibration method described in:
 
-Díaz, G. M., Lang, M., & Kaha, M. (2024).  
+Díaz, G. M., Lang, M., & Kaha, M. (2024).\
 *Simple calibration of fisheye lenses for hemispherical photography of
-the forest canopy.*  
-Agricultural and Forest Meteorology, 352, 110020.  
+the forest canopy.*\
+Agricultural and Forest Meteorology, 352, 110020.\
 <https://doi.org/10.1016/j.agrformet.2024.110020>
 
 ## Registry architecture

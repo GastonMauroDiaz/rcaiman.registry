@@ -6,6 +6,8 @@
 \alias{rcaiman.registry-package}
 \title{rcaiman.registry: Instrument Registry for CAnopy IMage ANalysis}
 \description{
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
 Provides a structured framework to define, store, and distribute imaging system specifications used by rcaiman for canopy image analysis.
 }
 \details{

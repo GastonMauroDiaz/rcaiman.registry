@@ -36,7 +36,9 @@ Must use snake_case (lowercase letters, numbers, and underscores only)}
 
 \item{model}{character vector of length one. Geometry model implemented in
 \pkg{rcaiman}. Either \code{"radial_projection"} or
-\code{"anisotropic_projection"}.}
+\code{"anisotropic_projection"}.
+The anisotropic model interface is experimental and may change without
+a deprecation period; see \code{\link[rcaiman:set_internal_geometry]{rcaiman::set_internal_geometry()}}.}
 
 \item{parameters}{model parameters following
 \code{\link[rcaiman:set_internal_geometry]{rcaiman::set_internal_geometry()}}. For \code{"radial_projection"}, a numeric

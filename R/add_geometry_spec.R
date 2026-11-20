@@ -46,6 +46,8 @@
 #' @param model character vector of length one. Geometry model implemented in
 #'   \pkg{rcaiman}. Either `"radial_projection"` or
 #'   `"anisotropic_projection"`.
+#'   The anisotropic model interface is experimental and may change without
+#'   a deprecation period; see [rcaiman::set_internal_geometry()].
 #' @param parameters model parameters following
 #'   [rcaiman::set_internal_geometry()]. For `"radial_projection"`, a numeric
 #'   vector of polynomial coefficients predicting relative radius from

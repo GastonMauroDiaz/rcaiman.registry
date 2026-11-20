@@ -30,7 +30,9 @@ columns are ignored. The anisotropic fit also requires finite numeric
 \code{pts_uncal}; both tables must have the same number of rows.}
 
 \item{model}{character vector of length one. Model to fit:
-\code{"radial_projection"} or \code{"anisotropic_projection"}.}
+\code{"radial_projection"} or \code{"anisotropic_projection"}.
+The anisotropic model interface is experimental and may change without
+a deprecation period; see \code{\link[rcaiman:set_internal_geometry]{rcaiman::set_internal_geometry()}}.}
 
 \item{center_of_vision}{integer-like numeric vector of length two.
 Definitive optical center \code{c(x, y_down)} in the uncalibrated image,
