@@ -278,10 +278,6 @@ These extension packages are encouraged to distribute:
 - the registry entry describing the imaging system and its
   specifications
 - raw image data
-- the corresponding preprocessed output
-
-Providing pairs of raw and preprocessed data enables testing,
-validation, and reproducibility of registry entries.
 
 GitHub repositories provide a convenient distribution channel for these
 packages, particularly given the size limitations imposed by CRAN.
