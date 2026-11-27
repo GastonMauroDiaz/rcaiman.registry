@@ -7,8 +7,9 @@
 
 <!-- badges: end -->
 
-`rcaiman.registry` provides the infrastructure used by `rcaiman` to
-describe imaging systems used in canopy photography.
+`rcaiman.registry` provides the infrastructure used by
+[rcaiman](https://github.com/GastonMauroDiaz/rcaiman) to describe
+imaging systems used in canopy photography.
 
 Registry entries support hemispherical representation of observations,
 including acquisitions that cover only part of the hemisphere.
