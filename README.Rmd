@@ -128,7 +128,7 @@ my_entry <- add_geometry_spec(
   center_of_vision = c(639, 469),
   normalization_radius = 377.6047,
   normalization_angle = 90,
-  notes = "Documented in rcaiman.registry.data source code, folder data-raw",
+  notes = "Calibration project: https://doi.org/10.5281/zenodo.24760024",
   contact_information = "gastonmaurodiaz@gmail.com"
 )
 
@@ -216,10 +216,37 @@ describing specific imaging systems. Alternatively, when resources for
 creating a full R package are not available, a simple repository
 containing YAML snapshot files may be deemed appropriate.
 
-These extension packages are encouraged to distribute:
+### Publishing entries and calibration projects
 
-- the registry entry describing the imaging system and its specifications 
-- raw image data
+Registry entries and the projects that produced them can be distributed
+separately, linked by a persistent identifier. GitHub can host a package or
+snapshot collection, while a data repository such as Zenodo can preserve the
+calibration projects, including the original RAW photographs.
 
-GitHub repositories provide a convenient distribution channel for these
-packages, particularly given the size limitations imposed by CRAN.
+A practical workflow with
+[rcaiman-projects](https://github.com/GastonMauroDiaz/rcaiman-projects) is:
+
+1. Maintain the complete working project in a location of your choice, outside
+   the package repository.
+2. Use **Save As** to create a temporary copy for publication. Retain the RAW
+   photographs, manually digitized masks and points, project metadata, and
+   scripts. Remove generated sensor data and preprocessed image collections
+   that the workflow can reconstruct.
+3. Archive this copy on Zenodo with instructions to open the project, use
+   **Extract**, and run the scripts in their numbered order. Record the software
+   versions used to produce the calibration.
+4. Copy the resulting registry entry (RDS) into the extension package's
+   `data-raw` directory and use an R script to prepare the packaged dataset.
+   Link the entry's documentation to the archived project using the DOI of
+   the corresponding version. Snapshot collections can provide the same link
+   alongside their YAML files.
+
+This keeps the distributed specifications connected to the measurements and
+processing that produced them, without storing large image collections in the
+package repository. The equipment identity documents which physical system
+was calibrated; applying its specifications to another system remains a
+scientific decision.
+
+The [rcaiman.registry.data](https://github.com/GastonMauroDiaz/rcaiman.registry.data)
+collection follows this approach. Other groups can maintain their own packages
+or snapshot collections and publish their calibration projects independently.
